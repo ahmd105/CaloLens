@@ -4,7 +4,7 @@ import { Flame, Droplets, Zap } from 'lucide-react';
 interface DashboardProps {
     dailyCalories: number;
     calorieGoal: number;
-    meals: Array<{ name: string; calories: number; time: string }>;
+    meals: Array<{ id: number; name: string; calories: number; time: string }>;
 }
 
 export const Dashboard: React.FC<DashboardProps> = ({ dailyCalories, calorieGoal, meals }) => {
@@ -75,8 +75,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ dailyCalories, calorieGoal
             <div>
                 <h2 className="text-lg font-semibold text-white mb-4">Recent Meals</h2>
                 <div className="space-y-3">
-                    {meals.map((meal, index) => (
-                        <div key={index} className="bg-surface p-4 rounded-2xl flex justify-between items-center border border-border">
+                    {meals.map((meal) => (
+                        <div key={meal.id} className="bg-surface p-4 rounded-2xl flex justify-between items-center border border-border">
                             <div className="flex items-center gap-4">
                                 <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center text-xl">
                                     🥗

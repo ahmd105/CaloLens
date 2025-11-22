@@ -5,16 +5,20 @@ import { CameraScanner } from './components/CameraScanner';
 import { ManualEntryForm } from './components/ManualEntryForm';
 import { Plus } from 'lucide-react';
 
+let mealIdCounter = 0;
+
 function App() {
   const [activeTab, setActiveTab] = useState<'home' | 'scan' | 'profile'>('home');
   const [showScanner, setShowScanner] = useState(false);
   const [showManualEntry, setShowManualEntry] = useState(false);
-  const [dailyCalories, setDailyCalories] = useState(1250);
-  const [meals, setMeals] = useState<Array<{ name: string; calories: number; time: string }>>([
-    { name: "Oatmeal & Berries", calories: 350, time: "8:30 AM" },
-    { name: "Grilled Chicken Wrap", calories: 520, time: "12:45 PM" },
-    { name: "Protein Shake", calories: 180, time: "3:15 PM" },
+  const [meals, setMeals] = useState<Array<{ id: number; name: string; calories: number; time: string }>>([
+    { id: mealIdCounter++, name: "Oatmeal & Berries", calories: 350, time: "8:30 AM" },
+    { id: mealIdCounter++, name: "Grilled Chicken Wrap", calories: 520, time: "12:45 PM" },
+    { id: mealIdCounter++, name: "Protein Shake", calories: 180, time: "3:15 PM" },
   ]);
+  const [dailyCalories, setDailyCalories] = useState(() =>
+    meals.reduce((total, meal) => total + meal.calories, 0)
+  );
 
   const handleTabChange = (tab: 'home' | 'scan' | 'profile') => {
     if (tab === 'scan') {
@@ -26,6 +30,7 @@ function App() {
 
   const handleLogMeal = (meal: { name: string; calories: number }) => {
     setMeals(prev => [{
+      id: mealIdCounter++,
       name: meal.name,
       calories: meal.calories,
       time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
