@@ -1,22 +1,25 @@
 import React from 'react';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { Flame, Droplets, Zap } from 'lucide-react-native';
-import { COLORS, FONTS, SHADOWS } from '../constants/theme';
+import { FONTS } from '../constants/theme';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useTheme } from '../context/ThemeContext';
+import { SavedMeals } from './SavedMeals';
 
-export const Dashboard = ({ dailyCalories, calorieGoal, meals }) => {
+export const Dashboard = ({ dailyCalories, calorieGoal, meals, onLogMeal }) => {
+    const { theme } = useTheme();
     const progress = Math.min((dailyCalories / calorieGoal) * 100, 100);
 
     return (
-        <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+        <ScrollView style={[styles.container, { backgroundColor: theme.bg }]} contentContainerStyle={styles.content}>
             {/* Header */}
             <View style={styles.header}>
                 <View>
-                    <Text style={styles.greeting}>Hello, Alex</Text>
-                    <Text style={styles.subgreeting}>Let's hit your goals today</Text>
+                    <Text style={[styles.greeting, { color: theme.text }]}>Hello, Alex</Text>
+                    <Text style={[styles.subgreeting, { color: theme.textMuted }]}>Let's hit your goals today</Text>
                 </View>
                 <LinearGradient
-                    colors={[COLORS.primary, COLORS.secondary]}
+                    colors={[theme.primary, theme.secondary]}
                     start={{ x: 0, y: 0 }}
                     end={{ x: 1, y: 1 }}
                     style={styles.avatar}
@@ -24,21 +27,21 @@ export const Dashboard = ({ dailyCalories, calorieGoal, meals }) => {
             </View>
 
             {/* Main Stats Card */}
-            <View style={styles.card}>
+            <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}>
                 <View style={styles.cardHeader}>
-                    <Text style={styles.cardLabel}>Calories</Text>
-                    <Text style={styles.cardValueHighlight}>{calorieGoal - dailyCalories} left</Text>
+                    <Text style={[styles.cardLabel, { color: theme.textMuted }]}>Calories</Text>
+                    <Text style={[styles.cardValueHighlight, { color: theme.primary }]}>{calorieGoal - dailyCalories} left</Text>
                 </View>
 
                 <View style={styles.statsRow}>
-                    <Text style={styles.bigNumber}>{dailyCalories}</Text>
-                    <Text style={styles.goalText}>/ {calorieGoal} kcal</Text>
+                    <Text style={[styles.bigNumber, { color: theme.text }]}>{dailyCalories}</Text>
+                    <Text style={[styles.goalText, { color: theme.textMuted }]}>/ {calorieGoal} kcal</Text>
                 </View>
 
                 {/* Progress Bar */}
-                <View style={styles.progressBarBg}>
+                <View style={[styles.progressBarBg, { backgroundColor: theme.bg }]}>
                     <LinearGradient
-                        colors={[COLORS.primary, COLORS.secondary]}
+                        colors={[theme.primary, theme.secondary]}
                         start={{ x: 0, y: 0 }}
                         end={{ x: 1, y: 0 }}
                         style={[styles.progressBarFill, { width: `${progress}%` }]}
@@ -46,44 +49,47 @@ export const Dashboard = ({ dailyCalories, calorieGoal, meals }) => {
                 </View>
 
                 {/* Macros */}
-                <View style={styles.macrosContainer}>
+                <View style={[styles.macrosContainer, { borderTopColor: theme.cardBorder }]}>
                     <View style={styles.macroItem}>
-                        <Flame size={20} color={COLORS.secondary} style={styles.macroIcon} />
-                        <Text style={styles.macroLabel}>Protein</Text>
-                        <Text style={styles.macroValue}>124g</Text>
+                        <Flame size={20} color={theme.secondary} style={styles.macroIcon} />
+                        <Text style={[styles.macroLabel, { color: theme.textMuted }]}>Protein</Text>
+                        <Text style={[styles.macroValue, { color: theme.text }]}>124g</Text>
                     </View>
                     <View style={styles.macroItem}>
                         <Droplets size={20} color="#60A5FA" style={styles.macroIcon} />
-                        <Text style={styles.macroLabel}>Water</Text>
-                        <Text style={styles.macroValue}>1.2L</Text>
+                        <Text style={[styles.macroLabel, { color: theme.textMuted }]}>Water</Text>
+                        <Text style={[styles.macroValue, { color: theme.text }]}>1.2L</Text>
                     </View>
                     <View style={styles.macroItem}>
                         <Zap size={20} color="#FACC15" style={styles.macroIcon} />
-                        <Text style={styles.macroLabel}>Carbs</Text>
-                        <Text style={styles.macroValue}>85g</Text>
+                        <Text style={[styles.macroLabel, { color: theme.textMuted }]}>Carbs</Text>
+                        <Text style={[styles.macroValue, { color: theme.text }]}>85g</Text>
                     </View>
                 </View>
             </View>
 
+            {/* Saved Meals (Quick Add) */}
+            <SavedMeals onLogMeal={onLogMeal} />
+
             {/* Recent Meals */}
-            <Text style={styles.sectionTitle}>Recent Meals</Text>
+            <Text style={[styles.sectionTitle, { color: theme.text }]}>Recent Meals</Text>
             <View style={styles.mealsList}>
                 {meals.map((meal, index) => (
-                    <View key={index} style={styles.mealItem}>
+                    <View key={index} style={[styles.mealItem, { backgroundColor: theme.surface, borderColor: theme.border }]}>
                         <View style={styles.mealLeft}>
-                            <View style={styles.mealIcon}>
+                            <View style={[styles.mealIcon, { backgroundColor: theme.bg }]}>
                                 <Text style={{ fontSize: 20 }}>🥗</Text>
                             </View>
                             <View>
-                                <Text style={styles.mealName}>{meal.name}</Text>
-                                <Text style={styles.mealTime}>{meal.time}</Text>
+                                <Text style={[styles.mealName, { color: theme.text }]}>{meal.name}</Text>
+                                <Text style={[styles.mealTime, { color: theme.textMuted }]}>{meal.time}</Text>
                             </View>
                         </View>
-                        <Text style={styles.mealCalories}>{meal.calories} kcal</Text>
+                        <Text style={[styles.mealCalories, { color: theme.text }]}>{meal.calories} kcal</Text>
                     </View>
                 ))}
                 {meals.length === 0 && (
-                    <Text style={styles.emptyText}>No meals logged yet today.</Text>
+                    <Text style={[styles.emptyText, { color: theme.textMuted }]}>No meals logged yet today.</Text>
                 )}
             </View>
         </ScrollView>
@@ -93,7 +99,6 @@ export const Dashboard = ({ dailyCalories, calorieGoal, meals }) => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: COLORS.bg,
     },
     content: {
         padding: 24,
@@ -109,12 +114,10 @@ const styles = StyleSheet.create({
     greeting: {
         fontSize: 24,
         fontWeight: 'bold',
-        color: COLORS.text,
         fontFamily: FONTS.heading,
     },
     subgreeting: {
         fontSize: 14,
-        color: COLORS.textMuted,
         fontFamily: FONTS.body,
     },
     avatar: {
@@ -123,11 +126,9 @@ const styles = StyleSheet.create({
         borderRadius: 20,
     },
     card: {
-        backgroundColor: 'rgba(21, 22, 33, 0.7)',
         borderRadius: 24,
         padding: 24,
         borderWidth: 1,
-        borderColor: 'rgba(255, 255, 255, 0.05)',
         marginBottom: 32,
     },
     cardHeader: {
@@ -136,11 +137,9 @@ const styles = StyleSheet.create({
         marginBottom: 8,
     },
     cardLabel: {
-        color: COLORS.textMuted,
         fontSize: 14,
     },
     cardValueHighlight: {
-        color: COLORS.primary,
         fontWeight: 'bold',
     },
     statsRow: {
@@ -151,15 +150,12 @@ const styles = StyleSheet.create({
     bigNumber: {
         fontSize: 36,
         fontWeight: 'bold',
-        color: COLORS.text,
         marginRight: 8,
     },
     goalText: {
-        color: COLORS.textMuted,
     },
     progressBarBg: {
         height: 12,
-        backgroundColor: COLORS.bg,
         borderRadius: 6,
         overflow: 'hidden',
         marginBottom: 24,
@@ -173,7 +169,6 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
         paddingTop: 24,
         borderTopWidth: 1,
-        borderTopColor: 'rgba(255, 255, 255, 0.05)',
     },
     macroItem: {
         alignItems: 'center',
@@ -183,18 +178,15 @@ const styles = StyleSheet.create({
         marginBottom: 8,
     },
     macroLabel: {
-        color: COLORS.textMuted,
         fontSize: 12,
         marginBottom: 4,
     },
     macroValue: {
-        color: COLORS.text,
         fontWeight: '600',
     },
     sectionTitle: {
         fontSize: 18,
         fontWeight: '600',
-        color: COLORS.text,
         marginBottom: 16,
     },
     mealsList: {
@@ -204,11 +196,9 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        backgroundColor: COLORS.surface,
         padding: 16,
         borderRadius: 16,
         borderWidth: 1,
-        borderColor: COLORS.border,
     },
     mealLeft: {
         flexDirection: 'row',
@@ -218,26 +208,21 @@ const styles = StyleSheet.create({
     mealIcon: {
         width: 40,
         height: 40,
-        backgroundColor: 'rgba(255, 255, 255, 0.05)',
         borderRadius: 12,
         alignItems: 'center',
         justifyContent: 'center',
     },
     mealName: {
-        color: COLORS.text,
         fontWeight: '500',
         fontSize: 16,
     },
     mealTime: {
-        color: COLORS.textMuted,
         fontSize: 12,
     },
     mealCalories: {
-        color: COLORS.text,
         fontWeight: '600',
     },
     emptyText: {
-        color: COLORS.textMuted,
         textAlign: 'center',
         marginTop: 20,
     },

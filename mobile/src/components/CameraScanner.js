@@ -1,13 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
-import { X, Check, Loader2 } from 'lucide-react-native';
-import { COLORS, FONTS } from '../constants/theme';
+import { X, Check, Loader2, AlertCircle, RefreshCw } from 'lucide-react-native';
+import { useTheme } from '../context/ThemeContext';
 
 export const CameraScanner = ({ onScanComplete, onClose }) => {
+    const { theme } = useTheme();
     const [permission, requestPermission] = useCameraPermissions();
     const [isScanning, setIsScanning] = useState(false);
     const [scannedData, setScannedData] = useState(null);
+    const [error, setError] = useState(null);
     const [cameraRef, setCameraRef] = useState(null);
 
     useEffect(() => {
@@ -22,10 +24,10 @@ export const CameraScanner = ({ onScanComplete, onClose }) => {
 
     if (!permission.granted) {
         return (
-            <View style={styles.container}>
-                <Text style={styles.text}>We need your permission to show the camera</Text>
-                <TouchableOpacity onPress={requestPermission} style={styles.button}>
-                    <Text style={styles.buttonText}>Grant Permission</Text>
+            <View style={[styles.container, { backgroundColor: theme.bg }]}>
+                <Text style={[styles.text, { color: theme.text }]}>We need your permission to show the camera</Text>
+                <TouchableOpacity onPress={requestPermission} style={[styles.button, { backgroundColor: theme.primary }]}>
+                    <Text style={[styles.buttonText, { color: theme.bg }]}>Grant Permission</Text>
                 </TouchableOpacity>
             </View>
         );
@@ -34,20 +36,29 @@ export const CameraScanner = ({ onScanComplete, onClose }) => {
     const handleCapture = async () => {
         if (cameraRef) {
             setIsScanning(true);
-            // In a real app, we would take a picture here:
-            // const photo = await cameraRef.takePictureAsync();
+            setError(null);
+            setScannedData(null);
 
             // Simulate AI analysis
             setTimeout(() => {
-                setScannedData({
-                    name: "Grilled Chicken Salad",
-                    calories: 450,
-                    protein: 35,
-                    carbs: 12,
-                    fat: 22
-                });
-                setIsScanning(false);
-            }, 2500);
+                const randomOutcome = Math.random();
+
+                if (randomOutcome > 0.7) {
+                    // 30% chance of failure
+                    setError("No food detected. Please try again.");
+                    setIsScanning(false);
+                } else {
+                    // Success
+                    setScannedData({
+                        name: "Grilled Chicken Salad",
+                        calories: 450,
+                        protein: 35,
+                        carbs: 12,
+                        fat: 22
+                    });
+                    setIsScanning(false);
+                }
+            }, 2000);
         }
     };
 
@@ -67,26 +78,26 @@ export const CameraScanner = ({ onScanComplete, onClose }) => {
                     {/* Scanning Animation Overlay */}
                     {isScanning && (
                         <View style={styles.scanningOverlay}>
-                            <ActivityIndicator size="large" color={COLORS.primary} />
-                            <Text style={styles.scanningText}>ANALYZING FOOD...</Text>
+                            <ActivityIndicator size="large" color={theme.primary} />
+                            <Text style={[styles.scanningText, { color: theme.primary }]}>ANALYZING FOOD...</Text>
                         </View>
                     )}
 
                     {/* Scanner Frame */}
                     <View style={styles.frameContainer}>
-                        <View style={[styles.corner, styles.topLeft]} />
-                        <View style={[styles.corner, styles.topRight]} />
-                        <View style={[styles.corner, styles.bottomLeft]} />
-                        <View style={[styles.corner, styles.bottomRight]} />
+                        <View style={[styles.corner, styles.topLeft, { borderColor: theme.primary }]} />
+                        <View style={[styles.corner, styles.topRight, { borderColor: theme.primary }]} />
+                        <View style={[styles.corner, styles.bottomLeft, { borderColor: theme.primary }]} />
+                        <View style={[styles.corner, styles.bottomRight, { borderColor: theme.primary }]} />
                     </View>
                 </View>
             </CameraView>
 
             {/* Controls / Result */}
-            <View style={styles.controls}>
-                {!scannedData ? (
+            <View style={[styles.controls, { backgroundColor: theme.surface }]}>
+                {!scannedData && !error ? (
                     <View style={styles.captureContainer}>
-                        <Text style={styles.hintText}>Point camera at your food</Text>
+                        <Text style={[styles.hintText, { color: theme.textMuted }]}>Point camera at your food</Text>
                         <TouchableOpacity
                             onPress={handleCapture}
                             disabled={isScanning}
@@ -95,38 +106,52 @@ export const CameraScanner = ({ onScanComplete, onClose }) => {
                             <View style={styles.captureInner} />
                         </TouchableOpacity>
                     </View>
+                ) : error ? (
+                    <View style={styles.resultContainer}>
+                        <View style={styles.errorContainer}>
+                            <AlertCircle size={48} color={theme.secondary} />
+                            <Text style={[styles.errorText, { color: theme.text }]}>{error}</Text>
+                        </View>
+                        <TouchableOpacity
+                            onPress={handleCapture}
+                            style={[styles.logButton, { backgroundColor: theme.primary }]}
+                        >
+                            <RefreshCw size={20} color={theme.bg} style={{ marginRight: 8 }} />
+                            <Text style={[styles.logButtonText, { color: theme.bg }]}>Try Again</Text>
+                        </TouchableOpacity>
+                    </View>
                 ) : (
                     <View style={styles.resultContainer}>
                         <View style={styles.resultHeader}>
                             <View>
-                                <Text style={styles.foodName}>{scannedData.name}</Text>
-                                <Text style={styles.foodCalories}>{scannedData.calories} kcal</Text>
+                                <Text style={[styles.foodName, { color: theme.text }]}>{scannedData.name}</Text>
+                                <Text style={[styles.foodCalories, { color: theme.primary }]}>{scannedData.calories} kcal</Text>
                             </View>
-                            <View style={styles.checkIcon}>
-                                <Check size={24} color={COLORS.primary} />
+                            <View style={[styles.checkIcon, { backgroundColor: 'rgba(0, 255, 157, 0.1)' }]}>
+                                <Check size={24} color={theme.primary} />
                             </View>
                         </View>
 
                         <View style={styles.macrosRow}>
-                            <View style={styles.macroItem}>
-                                <Text style={styles.macroLabel}>Protein</Text>
-                                <Text style={styles.macroValue}>{scannedData.protein}g</Text>
+                            <View style={[styles.macroItem, { backgroundColor: theme.bg, borderColor: theme.border }]}>
+                                <Text style={[styles.macroLabel, { color: theme.textMuted }]}>Protein</Text>
+                                <Text style={[styles.macroValue, { color: theme.text }]}>{scannedData.protein}g</Text>
                             </View>
-                            <View style={styles.macroItem}>
-                                <Text style={styles.macroLabel}>Carbs</Text>
-                                <Text style={styles.macroValue}>{scannedData.carbs}g</Text>
+                            <View style={[styles.macroItem, { backgroundColor: theme.bg, borderColor: theme.border }]}>
+                                <Text style={[styles.macroLabel, { color: theme.textMuted }]}>Carbs</Text>
+                                <Text style={[styles.macroValue, { color: theme.text }]}>{scannedData.carbs}g</Text>
                             </View>
-                            <View style={styles.macroItem}>
-                                <Text style={styles.macroLabel}>Fat</Text>
-                                <Text style={styles.macroValue}>{scannedData.fat}g</Text>
+                            <View style={[styles.macroItem, { backgroundColor: theme.bg, borderColor: theme.border }]}>
+                                <Text style={[styles.macroLabel, { color: theme.textMuted }]}>Fat</Text>
+                                <Text style={[styles.macroValue, { color: theme.text }]}>{scannedData.fat}g</Text>
                             </View>
                         </View>
 
                         <TouchableOpacity
                             onPress={() => onScanComplete(scannedData)}
-                            style={styles.logButton}
+                            style={[styles.logButton, { backgroundColor: theme.primary }]}
                         >
-                            <Text style={styles.logButtonText}>Log Meal</Text>
+                            <Text style={[styles.logButtonText, { color: theme.bg }]}>Log Meal</Text>
                         </TouchableOpacity>
                     </View>
                 )}
@@ -170,7 +195,6 @@ const styles = StyleSheet.create({
         zIndex: 5,
     },
     scanningText: {
-        color: COLORS.primary,
         marginTop: 16,
         fontWeight: 'bold',
         letterSpacing: 2,
@@ -184,7 +208,6 @@ const styles = StyleSheet.create({
         position: 'absolute',
         width: 30,
         height: 30,
-        borderColor: COLORS.primary,
         borderWidth: 4,
     },
     topLeft: { top: 0, left: 0, borderRightWidth: 0, borderBottomWidth: 0, borderTopLeftRadius: 20 },
@@ -193,7 +216,6 @@ const styles = StyleSheet.create({
     bottomRight: { bottom: 0, right: 0, borderLeftWidth: 0, borderTopWidth: 0, borderBottomRightRadius: 20 },
 
     controls: {
-        backgroundColor: COLORS.surface,
         borderTopLeftRadius: 30,
         borderTopRightRadius: 30,
         padding: 24,
@@ -204,7 +226,6 @@ const styles = StyleSheet.create({
         paddingBottom: 20,
     },
     hintText: {
-        color: COLORS.textMuted,
         marginBottom: 20,
     },
     captureButton: {
@@ -225,6 +246,16 @@ const styles = StyleSheet.create({
     resultContainer: {
         gap: 20,
     },
+    errorContainer: {
+        alignItems: 'center',
+        padding: 20,
+        gap: 12,
+    },
+    errorText: {
+        fontSize: 18,
+        fontWeight: '600',
+        textAlign: 'center',
+    },
     resultHeader: {
         flexDirection: 'row',
         justifyContent: 'space-between',
@@ -233,16 +264,13 @@ const styles = StyleSheet.create({
     foodName: {
         fontSize: 24,
         fontWeight: 'bold',
-        color: COLORS.text,
         marginBottom: 4,
     },
     foodCalories: {
         fontSize: 18,
-        color: COLORS.primary,
         fontWeight: '600',
     },
     checkIcon: {
-        backgroundColor: 'rgba(0, 255, 157, 0.1)',
         padding: 8,
         borderRadius: 12,
     },
@@ -252,46 +280,39 @@ const styles = StyleSheet.create({
     },
     macroItem: {
         flex: 1,
-        backgroundColor: COLORS.bg,
         padding: 12,
         borderRadius: 12,
         alignItems: 'center',
         borderWidth: 1,
-        borderColor: COLORS.border,
     },
     macroLabel: {
-        color: COLORS.textMuted,
         fontSize: 12,
         marginBottom: 4,
     },
     macroValue: {
-        color: COLORS.text,
         fontWeight: '600',
     },
     logButton: {
-        backgroundColor: COLORS.primary,
         padding: 16,
         borderRadius: 16,
         alignItems: 'center',
         marginTop: 8,
+        flexDirection: 'row',
+        justifyContent: 'center',
     },
     logButtonText: {
-        color: COLORS.bg,
         fontWeight: 'bold',
         fontSize: 16,
     },
     text: {
-        color: COLORS.text,
         textAlign: 'center',
     },
     button: {
-        backgroundColor: COLORS.primary,
         padding: 10,
         borderRadius: 5,
         marginTop: 10,
     },
     buttonText: {
-        color: COLORS.bg,
         fontWeight: 'bold',
     }
 });

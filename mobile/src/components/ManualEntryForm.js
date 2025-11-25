@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Modal, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { X, Plus, Flame } from 'lucide-react-native';
-import { COLORS, FONTS } from '../constants/theme';
+import { useTheme } from '../context/ThemeContext';
 
 export const ManualEntryForm = ({ onLogMeal, onClose, visible }) => {
+    const { theme } = useTheme();
     const [name, setName] = useState('');
     const [calories, setCalories] = useState('');
     const [protein, setProtein] = useState('');
@@ -40,50 +41,50 @@ export const ManualEntryForm = ({ onLogMeal, onClose, visible }) => {
                 behavior={Platform.OS === "ios" ? "padding" : "height"}
                 style={styles.container}
             >
-                <View style={styles.content}>
+                <View style={[styles.content, { backgroundColor: theme.surface }]}>
                     <TouchableOpacity onPress={onClose} style={styles.closeButton}>
-                        <X size={24} color={COLORS.textMuted} />
+                        <X size={24} color={theme.textMuted} />
                     </TouchableOpacity>
 
                     <View style={styles.header}>
-                        <View style={styles.iconContainer}>
-                            <Flame size={24} color={COLORS.primary} />
+                        <View style={[styles.iconContainer, { backgroundColor: 'rgba(0, 255, 157, 0.1)' }]}>
+                            <Flame size={24} color={theme.primary} />
                         </View>
-                        <Text style={styles.title}>Log Meal Manually</Text>
+                        <Text style={[styles.title, { color: theme.text }]}>Log Meal Manually</Text>
                     </View>
 
                     <ScrollView showsVerticalScrollIndicator={false}>
                         <View style={styles.formGroup}>
-                            <Text style={styles.label}>Meal Name</Text>
+                            <Text style={[styles.label, { color: theme.textMuted }]}>Meal Name</Text>
                             <TextInput
-                                style={styles.input}
+                                style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]}
                                 value={name}
                                 onChangeText={setName}
                                 placeholder="e.g., Oatmeal & Berries"
-                                placeholderTextColor="rgba(255,255,255,0.2)"
+                                placeholderTextColor={theme.textMuted}
                             />
                         </View>
 
                         <View style={styles.row}>
                             <View style={[styles.formGroup, { flex: 1 }]}>
-                                <Text style={styles.label}>Calories</Text>
+                                <Text style={[styles.label, { color: theme.textMuted }]}>Calories</Text>
                                 <TextInput
-                                    style={styles.input}
+                                    style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]}
                                     value={calories}
                                     onChangeText={setCalories}
                                     placeholder="0"
-                                    placeholderTextColor="rgba(255,255,255,0.2)"
+                                    placeholderTextColor={theme.textMuted}
                                     keyboardType="numeric"
                                 />
                             </View>
                             <View style={[styles.formGroup, { flex: 1 }]}>
-                                <Text style={styles.label}>Protein (g)</Text>
+                                <Text style={[styles.label, { color: theme.textMuted }]}>Protein (g)</Text>
                                 <TextInput
-                                    style={styles.input}
+                                    style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]}
                                     value={protein}
                                     onChangeText={setProtein}
                                     placeholder="0"
-                                    placeholderTextColor="rgba(255,255,255,0.2)"
+                                    placeholderTextColor={theme.textMuted}
                                     keyboardType="numeric"
                                 />
                             </View>
@@ -91,24 +92,24 @@ export const ManualEntryForm = ({ onLogMeal, onClose, visible }) => {
 
                         <View style={styles.row}>
                             <View style={[styles.formGroup, { flex: 1 }]}>
-                                <Text style={styles.label}>Carbs (g)</Text>
+                                <Text style={[styles.label, { color: theme.textMuted }]}>Carbs (g)</Text>
                                 <TextInput
-                                    style={styles.input}
+                                    style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]}
                                     value={carbs}
                                     onChangeText={setCarbs}
                                     placeholder="0"
-                                    placeholderTextColor="rgba(255,255,255,0.2)"
+                                    placeholderTextColor={theme.textMuted}
                                     keyboardType="numeric"
                                 />
                             </View>
                             <View style={[styles.formGroup, { flex: 1 }]}>
-                                <Text style={styles.label}>Fat (g)</Text>
+                                <Text style={[styles.label, { color: theme.textMuted }]}>Fat (g)</Text>
                                 <TextInput
-                                    style={styles.input}
+                                    style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.border, color: theme.text }]}
                                     value={fat}
                                     onChangeText={setFat}
                                     placeholder="0"
-                                    placeholderTextColor="rgba(255,255,255,0.2)"
+                                    placeholderTextColor={theme.textMuted}
                                     keyboardType="numeric"
                                 />
                             </View>
@@ -117,10 +118,14 @@ export const ManualEntryForm = ({ onLogMeal, onClose, visible }) => {
                         <TouchableOpacity
                             onPress={handleSubmit}
                             disabled={!name || !calories}
-                            style={[styles.submitButton, (!name || !calories) && styles.submitButtonDisabled]}
+                            style={[
+                                styles.submitButton,
+                                { backgroundColor: theme.primary },
+                                (!name || !calories) && styles.submitButtonDisabled
+                            ]}
                         >
-                            <Plus size={20} color={COLORS.bg} />
-                            <Text style={styles.submitButtonText}>Add to Log</Text>
+                            <Plus size={20} color={theme.bg} />
+                            <Text style={[styles.submitButtonText, { color: theme.bg }]}>Add to Log</Text>
                         </TouchableOpacity>
                     </ScrollView>
                 </View>
@@ -136,7 +141,6 @@ const styles = StyleSheet.create({
         backgroundColor: 'rgba(0,0,0,0.8)',
     },
     content: {
-        backgroundColor: COLORS.surface,
         borderTopLeftRadius: 30,
         borderTopRightRadius: 30,
         padding: 24,
@@ -154,30 +158,24 @@ const styles = StyleSheet.create({
     },
     iconContainer: {
         padding: 12,
-        backgroundColor: 'rgba(0, 255, 157, 0.1)',
         borderRadius: 12,
     },
     title: {
         fontSize: 20,
         fontWeight: 'bold',
-        color: COLORS.text,
     },
     formGroup: {
         marginBottom: 16,
     },
     label: {
-        color: COLORS.textMuted,
         fontSize: 12,
         marginBottom: 6,
         marginLeft: 4,
     },
     input: {
-        backgroundColor: COLORS.bg,
         borderWidth: 1,
-        borderColor: COLORS.border,
         borderRadius: 12,
         padding: 16,
-        color: COLORS.text,
         fontSize: 16,
     },
     row: {
@@ -185,7 +183,6 @@ const styles = StyleSheet.create({
         gap: 16,
     },
     submitButton: {
-        backgroundColor: COLORS.primary,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
@@ -198,7 +195,6 @@ const styles = StyleSheet.create({
         opacity: 0.5,
     },
     submitButtonText: {
-        color: COLORS.bg,
         fontWeight: 'bold',
         fontSize: 16,
     },
